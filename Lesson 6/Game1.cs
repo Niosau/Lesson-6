@@ -1,6 +1,7 @@
 ﻿using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Microsoft.Xna.Framework.Input;
+using System.Collections.Generic;
 
 namespace Lesson_6
 {
@@ -13,7 +14,7 @@ namespace Lesson_6
         Vector2 pacSpeed;
         KeyboardState keyboardState;
 
-
+        List<Rectangle> coins;
         Texture2D exitTexture;
         Rectangle exitRect;
         Texture2D barrierTexture;
@@ -36,12 +37,28 @@ namespace Lesson_6
         protected override void Initialize()
         {
             // TODO: Add your initialization logic here
-          
+            _spriteBatch = new SpriteBatch(GraphicsDevice);
+            pacTextureLeft = Content.Load<Texture2D>("PacLeft");
+            pacTextureRight = Content.Load<Texture2D>("PacRight");
+            pacTextureUp = Content.Load<Texture2D>("PacUp");
+            pacTextureDown = Content.Load<Texture2D>("PacDown");
+            // Barrier
+            barrierTexture = Content.Load<Texture2D>("rock_barrier");
+            // Exit
+            exitTexture = Content.Load<Texture2D>("hobbit_door");
+            // Coin
+            coinTexture = Content.Load<Texture2D>("coin");
+            // TODO: use this.Content to load your game content here
             pacTexture = pacTextureRight;
             pacLocation = new Rectangle(10, 10, 75, 75);
             barrierRect1 = new Rectangle(0, 250, 350, 75);
             barrierRect2 = new Rectangle(450, 250, 350, 75);
-            coinRect = new Rectangle(400, 50, coinTexture.Width, coinTexture.Height);
+            coins = new List<Rectangle>();
+            coins.Add(new Rectangle(400, 50, coinTexture.Width, coinTexture.Height));
+            coins.Add(new Rectangle(475, 50, coinTexture.Width, coinTexture.Height));
+            coins.Add(new Rectangle(200, 300, coinTexture.Width, coinTexture.Height));
+            coins.Add(new Rectangle(400, 300, coinTexture.Width, coinTexture.Height));
+        
             exitRect = new Rectangle(700, 380, 100, 100);
             window = new Rectangle(0, 0, 800, 480);
             base.Initialize();
@@ -49,7 +66,12 @@ namespace Lesson_6
 
         protected override void LoadContent()
         {
+
             _spriteBatch = new SpriteBatch(GraphicsDevice);
+            pacTextureLeft = Content.Load<Texture2D>("PacLeft");
+            pacTextureRight = Content.Load<Texture2D>("PacRight");
+            pacTextureUp = Content.Load<Texture2D>("PacUp");
+            pacTextureDown = Content.Load<Texture2D>("PacDown");
             // Barrier
             barrierTexture = Content.Load<Texture2D>("rock_barrier");
             // Exit
@@ -89,8 +111,18 @@ namespace Lesson_6
             pacLocation.Offset(pacSpeed);
             pacLocation.X += (int)pacSpeed.X;
             pacLocation.Y += (int)pacSpeed.Y;
-
-
+            if (pacLocation.Intersects(coinRect))
+            {
+                coinRect.Location = new Point(800, 480);
+            }
+            for (int i = 0; i < coins.Count; i++)
+            {
+                if (pacLocation.Intersects(coins[i]))
+                {
+                    coins.RemoveAt(i);
+                    i--;
+                }
+            }
             // TODO: Add your update logic here
 
             base.Update(gameTime);
@@ -106,7 +138,8 @@ namespace Lesson_6
             _spriteBatch.Draw(barrierTexture, barrierRect2, Color.White);
             _spriteBatch.Draw(exitTexture, exitRect, Color.White);
             _spriteBatch.Draw(pacTexture, pacLocation, Color.White);
-            _spriteBatch.Draw(coinTexture, coinRect, Color.White);
+            foreach (Rectangle coin in coins)
+                _spriteBatch.Draw(coinTexture, coin, Color.White);
             _spriteBatch.End();
             base.Draw(gameTime);
         }
